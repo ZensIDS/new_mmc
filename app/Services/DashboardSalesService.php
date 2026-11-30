@@ -42,18 +42,20 @@ class DashboardSalesService
     /**
      * Payload lengkap untuk dashboard. Di-cache pendek per (periode, outlet).
      */
-    public function payload(Carbon $start, Carbon $end, ?int $outletId, bool $fresh = false): array
+    public function payload(Carbon $start, Carbon $end, ?int $outletId, bool $fresh = false, bool $withComparison = true): array
     {
-        $key = 'dashboard.sales.'.md5($start->toDateTimeString().'|'.$end->toDateTimeString().'|'.($outletId ?? 'all'));
+        // $withComparison=false (kasir): tanpa angka kemarin, periode sebelumnya, dan tren.
+        // Kunci cache dibedakan supaya payload kasir tidak tertukar dengan payload role lain.
+        $key = 'dashboard.sales.'.md5($start->toDateTimeString().'|'.$end->toDateTimeString().'|'.($outletId ?? 'all').($withComparison ? '' : '|nocmp'));
 
         if ($fresh) {
             Cache::forget($key);
         }
 
-        return Cache::remember($key, self::CACHE_SECONDS, fn () => $this->build($start, $end, $outletId));
+        return Cache::remember($key, self::CACHE_SECONDS, fn () => $this->build($start, $end, $outletId, $withComparison));
     }
 
-    protected function build(Carbon $start, Carbon $end, ?int $outletId): array
+    protected function build(Carbon $start, Carbon $end, ?int $outletId, bool $withComparison = true): array
     {
         $now = now();
         $todayStart = $now->copy()->startOfDay();
@@ -66,9 +68,10 @@ class DashboardSalesService
         $prevStart = $start->copy()->subDays($days)->startOfDay();
 
         $period = $this->totals($start, $end, $outletId);
-        $previous = $this->totals($prevStart, $prevEnd, $outletId);
         $today = $this->totals($todayStart, $todayEnd, $outletId);
-        $yesterday = $this->totals($yStart, $yEnd, $outletId);
+        // Tanpa pembanding: angka kemarin / periode sebelumnya tidak dihitung dan tidak dikirim.
+        $previous = $withComparison ? $this->totals($prevStart, $prevEnd, $outletId) : null;
+        $yesterday = $withComparison ? $this->totals($yStart, $yEnd, $outletId) : null;
 
         $perMonth = $days > self::MAX_DAILY_POINTS;
 
@@ -86,8 +89,8 @@ class DashboardSalesService
                 'hari_ini' => [
                     'omzet'     => $today['net'],
                     'transaksi' => $today['trx'],
-                    'delta'     => $this->delta($today['net'], $yesterday['net']),
-                    'kemarin'   => $yesterday['net'],
+                    'delta'     => $yesterday ? $this->delta($today['net'], $yesterday['net']) : null,
+                    'kemarin'   => $yesterday ? $yesterday['net'] : null,
                 ],
                 'periode' => [
                     'omzet'     => $period['net'],
@@ -96,12 +99,14 @@ class DashboardSalesService
                     'potongan'  => $period['potongan'],
                     'retur'     => $period['returned'],
                     'pengganti' => $period['replacement'],
-                    'delta'     => $this->delta($period['net'], $previous['net']),
-                    'sebelumnya' => $previous['net'],
-                    'delta_trx' => $this->delta($period['trx'], $previous['trx']),
+                    'delta'     => $previous ? $this->delta($period['net'], $previous['net']) : null,
+                    'sebelumnya' => $previous ? $previous['net'] : null,
+                    'delta_trx' => $previous ? $this->delta($period['trx'], $previous['trx']) : null,
                 ],
             ],
-            'tren'   => $this->trend($start, $end, $outletId, $perMonth),
+            'tren'   => $withComparison
+                ? $this->trend($start, $end, $outletId, $perMonth)
+                : ['labels' => [], 'omzet' => [], 'transaksi' => []],
             'outlet' => $this->byOutlet($start, $end, $outletId),
             'metode' => $this->byMethod($start, $end, $outletId),
             'jam'    => $this->byHour($start, $end, $outletId),

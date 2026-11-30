@@ -38,7 +38,15 @@ class PenjualanFilter
     /** Peran yang hanya boleh melihat outlet sendiri. */
     public const OUTLET_BOUND_ROLES = ['staff-outlet', 'kasir'];
 
+    /**
+     * Peran yang periodenya DIKUNCI hanya hari ini (kasir). Dipaksa di server:
+     * preset / tanggal dari URL atau AJAX diabaikan. Terpisah dari OUTLET_BOUND_ROLES.
+     */
+    public const DATE_LOCKED_ROLES = ['kasir'];
+
     public string $preset = 'today';
+    /** true = periode terkunci hari ini (tidak bisa diubah oleh user ini). */
+    public bool $dateLocked = false;
     public Carbon $start;
     public Carbon $end;
     public ?int $outletId = null;
@@ -54,13 +62,20 @@ class PenjualanFilter
         return $user && in_array($user->role, self::OUTLET_BOUND_ROLES, true);
     }
 
+    public static function isDateLocked(?User $user): bool
+    {
+        return $user && in_array($user->role, self::DATE_LOCKED_ROLES, true);
+    }
+
     public static function fromRequest(Request $request): self
     {
         $f = new self();
         $today = now()->startOfDay();
+        $f->dateLocked = self::isDateLocked($request->user());
 
-        $preset = (string) $request->input('preset', '');
-        if ($preset === '' && ($request->filled('tanggal_mulai') || $request->filled('tanggal_selesai'))) {
+        // Role terkunci: paksa hari ini, abaikan preset & tanggal dari request.
+        $preset = $f->dateLocked ? 'today' : (string) $request->input('preset', '');
+        if (! $f->dateLocked && $preset === '' && ($request->filled('tanggal_mulai') || $request->filled('tanggal_selesai'))) {
             $preset = 'custom';
         }
         if (! array_key_exists($preset, self::PRESETS)) {

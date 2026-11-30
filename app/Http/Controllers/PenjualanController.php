@@ -81,6 +81,7 @@ class PenjualanController extends Controller
             'options' => $filter->options($request->user()),
             'presets' => PenjualanFilter::PRESETS,
             'bound'   => PenjualanFilter::isOutletBound($request->user()),
+            'dateLocked' => $filter->dateLocked,
         ]);
     }
 

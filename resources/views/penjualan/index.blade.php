@@ -71,6 +71,17 @@
         <div class="box box-primary pj-filter">
             <div class="box-body">
                 <div class="row">
+                    @if ($dateLocked)
+                        <div class="col-md-3 col-sm-6">
+                            <div class="form-group">
+                                <label>Periode</label>
+                                <div class="form-control" style="background:#f4f4f4; cursor:not-allowed;"
+                                     title="Periode kasir terkunci pada hari ini">
+                                    <i class="fa fa-lock text-muted"></i> Hari ini &middot; {{ $filter->start->format('d/m/Y') }}
+                                </div>
+                            </div>
+                        </div>
+                    @else
                     <div class="col-md-3 col-sm-6">
                         <div class="form-group">
                             <label for="f-preset">Periode</label>
@@ -88,6 +99,7 @@
                                    data-start="{{ $filter->start->toDateString() }}" data-end="{{ $filter->end->toDateString() }}">
                         </div>
                     </div>
+                    @endif
                     <div class="col-md-4 col-sm-8">
                         <div class="form-group">
                             <label for="f-q">Cari</label>
@@ -256,6 +268,7 @@ $(function () {
         detail:  @json(route('penjualan.detail', ['penjualan' => '__ID__']))
     };
     var BOUND = @json((bool) $bound);
+    var DATE_LOCKED = @json((bool) $dateLocked);
 
     function esc(s) {
         return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
@@ -266,19 +279,21 @@ $(function () {
 
     /* ---------- Rentang tanggal (hanya untuk preset "Pilih tanggal") ---------- */
     var $range = $('#f-range');
-    var rs = moment($range.data('start'), FMT_API), re = moment($range.data('end'), FMT_API);
-    $range.daterangepicker({
-        startDate: rs, endDate: re, autoUpdateInput: false, locale: LOCALE
-    }).on('apply.daterangepicker', function (ev, picker) {
-        $(this).val(picker.startDate.format(FMT_VIEW) + ' - ' + picker.endDate.format(FMT_VIEW));
-        applyFilter();
-    });
-    $range.val(rs.format(FMT_VIEW) + ' - ' + re.format(FMT_VIEW));
+    if (!DATE_LOCKED) {
+        var rs = moment($range.data('start'), FMT_API), re = moment($range.data('end'), FMT_API);
+        $range.daterangepicker({
+            startDate: rs, endDate: re, autoUpdateInput: false, locale: LOCALE
+        }).on('apply.daterangepicker', function (ev, picker) {
+            $(this).val(picker.startDate.format(FMT_VIEW) + ' - ' + picker.endDate.format(FMT_VIEW));
+            applyFilter();
+        });
+        $range.val(rs.format(FMT_VIEW) + ' - ' + re.format(FMT_VIEW));
+    }
 
     /* ---------- Kumpulkan filter -> parameter (sama untuk tabel, kartu, cetak, URL) ---------- */
     function params() {
-        var p = {preset: $('#f-preset').val()};
-        if (p.preset === 'custom') {
+        var p = {preset: DATE_LOCKED ? 'today' : $('#f-preset').val()};
+        if (!DATE_LOCKED && p.preset === 'custom') {
             var dp = $range.data('daterangepicker');
             p.tanggal_mulai = dp.startDate.format(FMT_API);
             p.tanggal_selesai = dp.endDate.format(FMT_API);

@@ -1,4 +1,9 @@
 {{-- Dashboard Penjualan (Tahap 3). Data dimuat via AJAX dari route('dashboard.sales-data'). --}}
+@php
+    // Kasir: periode terkunci hari ini, tanpa pembanding kemarin / tren (server juga memaksa).
+    $dateLocked = (bool) ($dateLocked ?? false);
+    $cardCol = $dateLocked ? 'col-lg-3 col-sm-6' : 'col-lg-4 col-sm-6';
+@endphp
 <style>
     .ds-toolbar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:15px; padding:12px 15px;
         background:#fff; border-radius:6px; box-shadow:0 1px 2px rgba(0,0,0,.08); }
@@ -48,7 +53,12 @@
         <span class="label label-info" style="font-size:12px;"><i class="fa fa-lock"></i>
             {{ optional(($outlets ?? collect())->first())->name ?? 'Outlet Anda' }}</span>
     @endunless
-    <input type="text" id="dsRange" class="form-control input-sm" readonly>
+    @if($dateLocked)
+        <span class="label label-warning" style="font-size:12px;" title="Periode kasir terkunci pada hari ini">
+            <i class="fa fa-lock"></i> Hari ini &middot; {{ now()->format('d/m/Y') }}</span>
+    @else
+        <input type="text" id="dsRange" class="form-control input-sm" readonly>
+    @endif
     <button type="button" id="dsRefresh" class="btn btn-sm btn-default" title="Muat ulang (abaikan cache)">
         <i class="fa fa-refresh"></i>
     </button>
@@ -59,7 +69,7 @@
 <div id="dsBody">
     {{-- Baris A: kartu --}}
     <div class="row">
-        <div class="col-lg-4 col-sm-6">
+        <div class="{{ $cardCol }}">
             <div class="ds-card">
                 <div class="ds-ico c-green"><i class="fa fa-money"></i></div>
                 <div class="ds-lbl">Omzet Hari Ini</div>
@@ -67,7 +77,7 @@
                 <div class="ds-sub" id="cTodayDelta">&nbsp;</div>
             </div>
         </div>
-        <div class="col-lg-4 col-sm-6">
+        <div class="{{ $cardCol }}">
             <div class="ds-card">
                 <div class="ds-ico c-blue"><i class="fa fa-shopping-cart"></i></div>
                 <div class="ds-lbl">Transaksi Hari Ini</div>
@@ -75,7 +85,8 @@
                 <div class="ds-sub">Nota + retur dengan barang pengganti</div>
             </div>
         </div>
-        <div class="col-lg-4 col-sm-6">
+        @unless($dateLocked)
+        <div class="{{ $cardCol }}">
             <div class="ds-card">
                 <div class="ds-ico c-purple"><i class="fa fa-calendar"></i></div>
                 <div class="ds-lbl">Omzet Periode</div>
@@ -83,7 +94,7 @@
                 <div class="ds-sub" id="cPeriodDelta">&nbsp;</div>
             </div>
         </div>
-        <div class="col-lg-4 col-sm-6">
+        <div class="{{ $cardCol }}">
             <div class="ds-card">
                 <div class="ds-ico c-orange"><i class="fa fa-file-text-o"></i></div>
                 <div class="ds-lbl">Transaksi Periode</div>
@@ -91,7 +102,8 @@
                 <div class="ds-sub" id="cPeriodTrxDelta">&nbsp;</div>
             </div>
         </div>
-        <div class="col-lg-4 col-sm-6">
+        @endunless
+        <div class="{{ $cardCol }}">
             <div class="ds-card">
                 <div class="ds-ico c-teal"><i class="fa fa-balance-scale"></i></div>
                 <div class="ds-lbl">Rata-rata / Transaksi</div>
@@ -99,7 +111,7 @@
                 <div class="ds-sub">Omzet periode ÷ jumlah transaksi</div>
             </div>
         </div>
-        <div class="col-lg-4 col-sm-6">
+        <div class="{{ $cardCol }}">
             <div class="ds-card">
                 <div class="ds-ico c-red"><i class="fa fa-tags"></i></div>
                 <div class="ds-lbl">Total Diskon + Promo + Voucher</div>
@@ -116,13 +128,15 @@
 
     {{-- Baris B: grafik --}}
     <div class="row">
+        @unless($dateLocked)
         <div class="col-md-8">
             <div class="box box-primary">
                 <div class="box-header with-border"><h3 class="box-title"><i class="fa fa-area-chart"></i> Tren Penjualan <small id="dsTrenInfo"></small></h3></div>
                 <div class="box-body"><div id="chartTren" class="ds-chart"></div></div>
             </div>
         </div>
-        <div class="col-md-4">
+        @endunless
+        <div class="{{ $dateLocked ? 'col-md-12' : 'col-md-4' }}">
             <div class="box box-success">
                 <div class="box-header with-border"><h3 class="box-title"><i class="fa fa-credit-card"></i> Metode Pembayaran</h3></div>
                 <div class="box-body"><div id="chartMetode" class="ds-chart"></div></div>

@@ -16,6 +16,7 @@ use App\Models\Stock;
 use App\Models\Supplier;
 use App\Services\DashboardSalesService;
 use App\Support\OutletAccess;
+use App\Support\PenjualanFilter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -38,6 +39,8 @@ class DashboardController extends Controller
             // admin-gudang: blok gudang tampil langsung; role lain: ringkas (dibuka manual)
             'gudangOpen'   => $user->role === 'admin-gudang',
             'outletBound'  => in_array($user->role, ['staff-outlet', 'kasir'], true),
+            // kasir: periode dashboard dikunci hari ini (dipaksa juga di salesData()).
+            'dateLocked'   => PenjualanFilter::isDateLocked($user),
             'outlets'      => $showSales ? OutletAccess::outlets() : collect(),
         ];
 
@@ -219,10 +222,17 @@ class DashboardController extends Controller
         abort_unless(in_array($user->role, config('roles.sales_dashboard', []), true), 403, 'Tidak punya akses dashboard penjualan.');
 
         $today = now()->startOfDay();
-        $start = $this->parseDate($request->input('tanggal_mulai')) ?? $today->copy()->startOfMonth();
-        $end   = $this->parseDate($request->input('tanggal_selesai')) ?? $today->copy();
-        if ($end->lt($start)) {
-            [$start, $end] = [$end, $start];
+        $dateLocked = PenjualanFilter::isDateLocked($user);
+        if ($dateLocked) {
+            // Kasir: paksa hari ini, abaikan tanggal_mulai/tanggal_selesai dari request.
+            $start = $today->copy();
+            $end   = $today->copy();
+        } else {
+            $start = $this->parseDate($request->input('tanggal_mulai')) ?? $today->copy()->startOfMonth();
+            $end   = $this->parseDate($request->input('tanggal_selesai')) ?? $today->copy();
+            if ($end->lt($start)) {
+                [$start, $end] = [$end, $start];
+            }
         }
         abort_if(
             (int) abs($start->diffInDays($end)) + 1 > DashboardSalesService::MAX_RANGE_DAYS,
@@ -241,7 +251,7 @@ class DashboardController extends Controller
         }
 
         return response()->json(
-            $service->payload($start->copy()->startOfDay(), $end->copy()->endOfDay(), $outletId, $request->boolean('refresh'))
+            $service->payload($start->copy()->startOfDay(), $end->copy()->endOfDay(), $outletId, $request->boolean('refresh'), ! $dateLocked)
         );
     }
 
