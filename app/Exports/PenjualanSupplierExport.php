@@ -3,6 +3,8 @@
 namespace App\Exports;
 
 use App\Models\Penjualan;
+use App\Support\OutletAccess;
+use App\Support\PenjualanFilter;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromView;
 
@@ -16,6 +18,8 @@ class PenjualanSupplierExport implements FromView
 
     protected $supplier_id;
 
+    protected $outlet_id;
+
     public function __construct($request)
     {
         $tanggal = isset($request->tanggal) ? explode(' - ', $request->tanggal) : null;
@@ -23,11 +27,24 @@ class PenjualanSupplierExport implements FromView
         $this->endDate = $tanggal[1] ?? null;
         $this->supplier_id = $request->supplier_id;
         $this->hari = $request->hari;
+
+        // Role terkunci (kasir): paksa hari ini; role terikat outlet: paksa outlet sendiri.
+        $user = $request->user();
+        if (PenjualanFilter::isDateLocked($user)) {
+            $this->startDate = null;
+            $this->endDate = null;
+            $this->hari = now()->toDateString();
+        }
+        if (PenjualanFilter::isOutletBound($user)) {
+            $this->outlet_id = OutletAccess::id($request);
+        }
     }
 
     public function view(): View
     {
-        $penjualans = Penjualan::when($this->hari, function ($query, $hari) {
+        $penjualans = Penjualan::when($this->outlet_id, function ($query, $outlet_id) {
+            return $query->where('outlet_id', $outlet_id);
+        })->when($this->hari, function ($query, $hari) {
             return $query->whereDate('created_at', $hari);
         })
             ->when($this->startDate && $this->endDate, function ($query) {

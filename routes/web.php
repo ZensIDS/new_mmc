@@ -7,6 +7,7 @@ use App\Http\Controllers\CampaignController;
 use App\Http\Controllers\CashierPrintController;
 use App\Http\Controllers\CashierSessionController;
 use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\CustomerAccountController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\CustomerWalletController;
 use App\Http\Controllers\DashboardController;
@@ -57,13 +58,19 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+// Halaman akun customer (Tahap D): home role customer, data hanya milik akun yang login.
+Route::middleware(['auth', 'role:customer'])->group(function () {
+    Route::get('/akun/saldo', [CustomerAccountController::class, 'saldo'])->name('customer.saldo');
+    Route::get('/akun/password', [CustomerAccountController::class, 'password'])->name('customer.password');
+    Route::get('/akun/saldo/mutasi', [CustomerAccountController::class, 'mutasi'])->name('customer.saldo.mutasi');
+});
+
 Route::middleware(['role:admin-gudang|staff-outlet|kasir|owner|superadmin|admin'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('/dashboard/sales-data', [DashboardController::class, 'salesData'])->name('dashboard.sales-data');
     Route::get('/setting', [DashboardController::class, 'setting'])->name('setting');
     Route::post('/setting-store', [DashboardController::class, 'store'])->name('setting.store');
     Route::get('/get-customer/{penjualan_id}', [CustomerController::class, 'getCustomer']);
-    Route::get('/get-penjualan/{outlet_id}', [PenjualanController::class, 'getPenjualan']);
     Route::get('/penjualan-detail/{penjualan_id}/items', [PenjualanController::class, 'getItems']);
     // Halaman /penjualan (Tahap 2): rute statis harus didaftarkan SEBELUM resource,
     // supaya "data", "summary", "rekap" tidak dianggap sebagai {penjualan}.

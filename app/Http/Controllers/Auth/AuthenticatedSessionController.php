@@ -29,6 +29,11 @@ class AuthenticatedSessionController extends Controller
 
         $request->session()->regenerate();
 
+        // Customer langsung ke halaman saldo; role lain tetap ke HOME.
+        if ($request->user()->role === 'customer') {
+            return redirect()->intended(route('customer.saldo'));
+        }
+
         return redirect()->intended(RouteServiceProvider::HOME);
     }
 

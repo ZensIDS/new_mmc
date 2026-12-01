@@ -39,15 +39,6 @@ class PenjualanController extends Controller
         }
     }
 
-    public function getPenjualan($outlet_id)
-    {
-        $this->authorizeOutlet($outlet_id);
-
-        $penjualans = Penjualan::where('outlet_id', $outlet_id)->get();
-
-        return response()->json($penjualans);
-    }
-
     public function getItems($penjualan_id)
     {
         $penjualan = Penjualan::find($penjualan_id);

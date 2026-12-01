@@ -15,6 +15,7 @@ use App\Models\Promotion;
 use App\Models\RefundPenjualan;
 use App\Models\Stock;
 use App\Support\OutletAccess;
+use App\Support\PenjualanFilter;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
@@ -28,7 +29,7 @@ class OutletLaporanService
 
         return [
             'outlet_id' => $this->outletId($request),
-            'kasir_id' => $request->filled('kasir_id') ? (int) $request->input('kasir_id') : null,
+            'kasir_id' => PenjualanFilter::requestedKasirId($request),
             'promotion_id' => $request->filled('promotion_id') ? (int) $request->input('promotion_id') : null,
             'mulai' => $start->toDateString(),
             'selesai' => $end->toDateString(),
@@ -39,7 +40,7 @@ class OutletLaporanService
     {
         [$start, $end] = $this->dateRange($request);
         $outletId = $this->outletId($request);
-        $cashierId = $request->filled('kasir_id') ? (int) $request->input('kasir_id') : null;
+        $cashierId = PenjualanFilter::requestedKasirId($request);
 
         $sales = $this->saleQuery($start, $end, $outletId, $cashierId)
             ->with([
@@ -495,6 +496,11 @@ class OutletLaporanService
 
     protected function dateRange(Request $request): array
     {
+        // Role terkunci tanggal (kasir): selalu hari ini, parameter tanggal diabaikan.
+        if (PenjualanFilter::isDateLocked($request->user())) {
+            return [now()->startOfDay(), now()->endOfDay()];
+        }
+
         $start = $request->input('tanggal_mulai', now()->startOfMonth()->toDateString());
         $end = $request->input('tanggal_selesai', now()->toDateString());
 

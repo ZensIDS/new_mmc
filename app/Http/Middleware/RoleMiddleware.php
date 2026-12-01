@@ -26,7 +26,7 @@ class RoleMiddleware
 
         // 3. Define landing pages per role
         $homeRoutes = [
-            'customer'     => 'market.index',
+            'customer'     => 'customer.saldo',
             'admin'        => 'dashboard',
             'kasir'        => 'dashboard',
             'admin-gudang' => 'dashboard',

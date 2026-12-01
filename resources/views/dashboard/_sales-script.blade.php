@@ -6,7 +6,7 @@ $(function () {
     var LOCKED = @json((bool) ($dateLocked ?? false));
     var charts = {};
     var FMT_VIEW = 'DD/MM/YYYY', FMT_API = 'YYYY-MM-DD';
-    var COLORS = ['#3c8dbc', '#00a65a', '#f39c12', '#dd4b39', '#605ca8', '#39cccc', '#d81b60', '#ff851b', '#001f3f', '#7f8c8d'];
+    var COLORS = ['#6366f1', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4', '#ec4899', '#f97316', '#3b82f6', '#64748b'];
 
     Highcharts.setOptions({ lang: { thousandsSep: '.', decimalPoint: ',' }, colors: COLORS });
 
@@ -124,9 +124,9 @@ $(function () {
             ],
             tooltip: { shared: true },
             series: [
-                { name: 'Omzet', type: 'areaspline', data: d.tren.omzet, color: '#3c8dbc', fillOpacity: .2,
+                { name: 'Omzet', type: 'areaspline', data: d.tren.omzet, color: '#6366f1', fillOpacity: .15, lineWidth: 3, marker: { enabled: false },
                   tooltip: { valuePrefix: 'Rp ', valueDecimals: 0 } },
-                { name: 'Transaksi', type: 'column', yAxis: 1, data: d.tren.transaksi, color: '#c8d6e5' }
+                { name: 'Transaksi', type: 'column', yAxis: 1, data: d.tren.transaksi, color: '#e0e7ff' }
             ],
             legend: { enabled: true }
         });
@@ -135,7 +135,7 @@ $(function () {
         draw('chartMetode', {
             chart: { type: 'pie' },
             tooltip: { pointFormat: '<b>Rp {point.y:,.0f}</b> ({point.percentage:.1f}%)' },
-            plotOptions: { pie: { innerSize: '55%', dataLabels: { enabled: true, format: '{point.name}: {point.percentage:.0f}%', style: { fontSize: '11px' } } } },
+            plotOptions: { pie: { innerSize: '60%', dataLabels: { enabled: true, format: '{point.name}: {point.percentage:.0f}%', style: { fontSize: '11px' } } } },
             series: [{ name: 'Metode', colorByPoint: true,
                 data: $.map(d.metode, function (m) { return { name: m.nama, y: m.omzet }; }) }]
         });
@@ -168,8 +168,8 @@ $(function () {
             ],
             tooltip: { shared: true },
             series: [
-                { name: 'Transaksi', type: 'column', data: d.jam.transaksi, color: '#f39c12' },
-                { name: 'Omzet', type: 'spline', yAxis: 1, data: d.jam.omzet, color: '#605ca8', tooltip: { valuePrefix: 'Rp ', valueDecimals: 0 } }
+                { name: 'Transaksi', type: 'column', data: d.jam.transaksi, color: '#fcd34d' },
+                { name: 'Omzet', type: 'spline', yAxis: 1, data: d.jam.omzet, color: '#6366f1', lineWidth: 3, marker: { enabled: false }, tooltip: { valuePrefix: 'Rp ', valueDecimals: 0 } }
             ]
         });
 

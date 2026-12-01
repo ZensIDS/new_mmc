@@ -52,6 +52,7 @@ use App\Models\User;
 use App\Services\OutletLaporanService;
 use App\Support\LaporanCatalog;
 use App\Support\OutletAccess;
+use App\Support\PenjualanFilter;
 use App\Support\ReportQuery;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
@@ -64,7 +65,9 @@ class LaporanController extends Controller
     {
         return view('laporan.index', [
             'groups' => LaporanCatalog::groups('gudang'),
-            'cashiers' => User::where('role', 'staff-outlet')->get(),
+            'cashiers' => User::where('role', 'staff-outlet')
+                ->when(PenjualanFilter::isOwnAccountOnly(auth()->user()), fn ($q) => $q->whereKey(auth()->id()))
+                ->get(),
             'outlets' => Outlet::get(),
             'suppliers' => Supplier::get(),
         ]);
@@ -74,7 +77,10 @@ class LaporanController extends Controller
     {
         return view('laporan.outlet', [
             'groups' => LaporanCatalog::groups('outlet'),
-            'cashiers' => User::whereIn('role', ['staff-outlet', 'kasir'])->orderBy('name')->get(),
+            'cashiers' => User::whereIn('role', ['staff-outlet', 'kasir'])
+                ->when(PenjualanFilter::isOwnAccountOnly(auth()->user()), fn ($q) => $q->whereKey(auth()->id()))
+                ->orderBy('name')
+                ->get(),
             'outlets' => OutletAccess::outlets(),
             'rafaksis' => \App\Models\Promotion::query()->orderByDesc('start_at')->orderBy('name')->get(),
         ]);

@@ -3,6 +3,8 @@
 namespace App\Exports;
 
 use App\Models\Penjualan;
+use App\Support\OutletAccess;
+use App\Support\PenjualanFilter;
 use Illuminate\Contracts\View\View;
 use Maatwebsite\Excel\Concerns\FromView;
 
@@ -24,8 +26,19 @@ class PenjualanKasirExport implements FromView
         $this->startDate = $tanggal[0] ?? null;
         $this->endDate = $tanggal[1] ?? null;
         $this->outlet_id = $request->outlet_id;
-        $this->kasir_id = $request->kasir_id;
+        $this->kasir_id = PenjualanFilter::requestedKasirId($request);
         $this->hari = $request->hari;
+
+        // Role terkunci (kasir): paksa hari ini; role terikat outlet: paksa outlet sendiri.
+        $user = $request->user();
+        if (PenjualanFilter::isDateLocked($user)) {
+            $this->startDate = null;
+            $this->endDate = null;
+            $this->hari = now()->toDateString();
+        }
+        if (PenjualanFilter::isOutletBound($user)) {
+            $this->outlet_id = OutletAccess::id($request);
+        }
     }
 
     public function view(): View

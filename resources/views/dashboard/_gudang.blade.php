@@ -1,53 +1,46 @@
 {{-- Blok Gudang (stok, pending order, stok kurang, deadline PO). Dipisah dari dashboard utama (Tahap 3.5). --}}
         <!-- Baris 1: STAT CARDS -->
         <div class="row">
-            <div class="col-md-6">
-                <div class="small-box bg-aqua">
-                    <div class="inner">
-                        <h3>{{ number_format($totalStock) }}</h3>
-                        <p>Total Stok Gudang</p>
-                    </div>
-                    <div class="icon"><i class="fa fa-cubes"></i></div>
-                    <a href="{{ route('stock.index') }}" class="small-box-footer">
-                        Lihat Detail <i class="fa fa-arrow-circle-right"></i>
-                    </a>
-                </div>
+            <div class="col-lg-3 col-sm-6">
+                <a href="{{ route('stock.index') }}" class="stat">
+                    <span class="stat-ico t-indigo"><i class="fa fa-cubes"></i></span>
+                    <span class="stat-body">
+                        <span class="stat-val">{{ number_format($totalStock) }}</span>
+                        <span class="stat-lbl">Total Stok Gudang</span>
+                    </span>
+                    <i class="fa fa-angle-right stat-go"></i>
+                </a>
             </div>
-            <div class="col-md-6">
-                <div class="small-box bg-yellow">
-                    <div class="inner">
-                        <h3>{{ number_format($pendingOrdersCount) }}</h3>
-                        <p>Pending Order</p>
-                    </div>
-                    <div class="icon"><i class="fa fa-clock-o"></i></div>
-                    <a href="{{ route('request-orders.index') }}" class="small-box-footer">
-                        Lihat Detail <i class="fa fa-arrow-circle-right"></i>
-                    </a>
-                </div>
+            <div class="col-lg-3 col-sm-6">
+                <a href="{{ route('request-orders.index') }}" class="stat">
+                    <span class="stat-ico t-amber"><i class="fa fa-clock-o"></i></span>
+                    <span class="stat-body">
+                        <span class="stat-val">{{ number_format($pendingOrdersCount) }}</span>
+                        <span class="stat-lbl">Pending Order</span>
+                    </span>
+                    <i class="fa fa-angle-right stat-go"></i>
+                </a>
             </div>
-            <div class="col-md-6">
-                <div class="small-box bg-green">
-                    <div class="inner">
-                        <h3>{{ number_format($deliveredCount) }}</h3>
-                        <p>Order Terkirim</p>
-                    </div>
-                    <div class="icon"><i class="fa fa-truck"></i></div>
-                    <a href="{{ route('delivery-orders.index') }}" class="small-box-footer">
-                        Lihat Detail <i class="fa fa-arrow-circle-right"></i>
-                    </a>
-                </div>
+            <div class="col-lg-3 col-sm-6">
+                <a href="{{ route('delivery-orders.index') }}" class="stat">
+                    <span class="stat-ico t-green"><i class="fa fa-truck"></i></span>
+                    <span class="stat-body">
+                        <span class="stat-val">{{ number_format($deliveredCount) }}</span>
+                        <span class="stat-lbl">Order Terkirim</span>
+                    </span>
+                    <i class="fa fa-angle-right stat-go"></i>
+                </a>
             </div>
-            <div class="col-md-6">
-                <div class="small-box bg-red">
-                    <div class="inner">
-                        <h3>{{ number_format($lowStockCount) }}</h3>
-                        <p>Stok Kurang</p>
-                    </div>
-                    <div class="icon"><i class="fa fa-warning"></i></div>
-                    <a href="#widgetLowStock" class="small-box-footer">
-                        Lihat Detail <i class="fa fa-arrow-circle-right"></i>
-                    </a>
-                </div>
+            <div class="col-lg-3 col-sm-6">
+                {{-- href="#widgetLowStock" dipakai script di index.blade.php untuk membuka blok gudang lalu scroll --}}
+                <a href="#widgetLowStock" class="stat">
+                    <span class="stat-ico t-red"><i class="fa fa-warning"></i></span>
+                    <span class="stat-body">
+                        <span class="stat-val">{{ number_format($lowStockCount) }}</span>
+                        <span class="stat-lbl">Stok Kurang</span>
+                    </span>
+                    <i class="fa fa-angle-right stat-go"></i>
+                </a>
             </div>
         </div>
         <!-- END Baris 1 -->
