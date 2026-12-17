@@ -145,7 +145,7 @@
                 <div class="col-md-5 col-md-offset-7">
                     <table class="table nf-sum">
                         <tr><td>Subtotal</td><td class="text-right" id="nf-subtotal">0</td></tr>
-                        <tr><td>PPN 11%</td><td class="text-right" id="nf-ppn">0</td></tr>
+                        <tr><td><label style="margin:0;font-weight:normal"><input type="hidden" name="pakai_ppn" value="0"><input type="checkbox" name="pakai_ppn" id="nf-pakai-ppn" value="1" {{ old('pakai_ppn', $nota->ppn > 0) ? 'checked' : '' }}> Pakai PPN 11%</label></td><td class="text-right" id="nf-ppn">0</td></tr>
                         <tr><td>Diskon (Rp)</td><td><input type="number" step="any" min="0" name="diskon" id="nf-diskon" class="form-control text-right" value="{{ old('diskon', $nota->diskon ? $nota->diskon + 0 : 0) }}"></td></tr>
                         <tr><td><b>TOTAL</b></td><td class="text-right nf-big" id="nf-total">0</td></tr>
                         <tr><td>Bayar (Rp)</td><td><input type="number" step="any" min="0" name="bayar" id="nf-bayar" class="form-control text-right" value="{{ old('bayar', $nota->exists ? $nota->bayar + 0 : '') }}"></td></tr>
@@ -199,7 +199,7 @@ document.addEventListener('DOMContentLoaded', function () {
             sub += s;
         });
         var diskon = Math.min(num(document.getElementById('nf-diskon').value), sub);
-        var ppn = Math.round(sub * {{ \App\Models\NotaFiktif::PPN_RATE }});
+        var ppn = document.getElementById('nf-pakai-ppn').checked ? Math.round(sub * {{ \App\Models\NotaFiktif::PPN_RATE }}) : 0;
         var total = sub + ppn - diskon;
         var bayarEl = document.getElementById('nf-bayar');
         if (!bayarTouched) bayarEl.value = total ? total : '';
@@ -269,6 +269,8 @@ document.addEventListener('DOMContentLoaded', function () {
         if (b) { b.closest('tr').remove(); recalc(); }
     });
     document.getElementById('nf-diskon').addEventListener('input', recalc);
+    // Ganti pilihan PPN: nilai Bayar mengikuti Total lagi
+    document.getElementById('nf-pakai-ppn').addEventListener('change', function () { bayarTouched = false; recalc(); });
     document.getElementById('nf-bayar').addEventListener('input', function () { bayarTouched = this.value !== ''; recalc(); });
 
     document.getElementById('nf-outlet').addEventListener('change', function () {

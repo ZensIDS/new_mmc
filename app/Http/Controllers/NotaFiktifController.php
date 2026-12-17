@@ -163,6 +163,7 @@ class NotaFiktifController extends Controller
             'metode_bayar' => ['nullable', 'string', 'max:255'],
             'referensi' => ['nullable', 'string', 'max:255'],
             'diskon' => ['nullable', 'numeric', 'min:0'],
+            'pakai_ppn' => ['nullable', 'boolean'],
             'bayar' => ['nullable', 'numeric', 'min:0'],
             'catatan' => ['nullable', 'string', 'max:2000'],
             'footer' => ['nullable', 'string', 'max:2000'],
@@ -185,7 +186,7 @@ class NotaFiktifController extends Controller
     {
         $subtotal = collect($data['items'])->sum(fn ($i) => round((float) $i['qty'] * (float) $i['harga'], 2));
         $diskon = min((float) ($data['diskon'] ?? 0), $subtotal);
-        $ppn = round($subtotal * NotaFiktif::PPN_RATE);
+        $ppn = ! empty($data['pakai_ppn']) ? round($subtotal * NotaFiktif::PPN_RATE) : 0;
         $total = $subtotal + $ppn - $diskon;
         $bayar = array_key_exists('bayar', $data) && $data['bayar'] !== null ? (float) $data['bayar'] : $total;
 
