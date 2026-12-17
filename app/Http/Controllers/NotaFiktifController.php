@@ -56,7 +56,7 @@ class NotaFiktifController extends Controller
             'tanggal' => now(),
             'kasir_nama' => auth()->user()->name,
             'metode_bayar' => 'Tunai',
-            'footer' => "Harga Barang Sudah termasuk PPN\nTerima Kasih Atas Kunjungan Anda",
+            'footer' => "Terima Kasih Atas Kunjungan Anda",
         ])));
     }
 
@@ -185,7 +185,8 @@ class NotaFiktifController extends Controller
     {
         $subtotal = collect($data['items'])->sum(fn ($i) => round((float) $i['qty'] * (float) $i['harga'], 2));
         $diskon = min((float) ($data['diskon'] ?? 0), $subtotal);
-        $total = $subtotal - $diskon;
+        $ppn = round($subtotal * NotaFiktif::PPN_RATE);
+        $total = $subtotal + $ppn - $diskon;
         $bayar = array_key_exists('bayar', $data) && $data['bayar'] !== null ? (float) $data['bayar'] : $total;
 
         return [
@@ -199,6 +200,7 @@ class NotaFiktifController extends Controller
             'referensi' => $data['referensi'] ?? null,
             'subtotal' => $subtotal,
             'diskon' => $diskon,
+            'ppn' => $ppn,
             'total' => $total,
             'bayar' => $bayar,
             'kembali' => max(0, $bayar - $total),

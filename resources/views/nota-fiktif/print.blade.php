@@ -84,6 +84,7 @@
     <table class="totals">
         <tr><td>Jumlah Item</td><td class="value">{{ $fmtQty($itemCount) }}</td></tr>
         <tr><td>Subtotal</td><td class="value">@currency($nota->subtotal)</td></tr>
+        @if ($nota->ppn > 0)<tr><td>PPN</td><td class="value">@currency($nota->ppn)</td></tr>@endif
         @if ($nota->diskon > 0)<tr><td>Diskon</td><td class="value">-@currency($nota->diskon)</td></tr>@endif
         <tr class="grand-total"><td>TOTAL</td><td class="value">@currency($nota->total)</td></tr>
     </table>

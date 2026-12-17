@@ -147,6 +147,7 @@
         </div>
         <table class="totals">
             <tr><td class="label">Subtotal</td><td class="value">@currency($nota->subtotal)</td></tr>
+            @if ($nota->ppn > 0)<tr><td class="label">PPN</td><td class="value">@currency($nota->ppn)</td></tr>@endif
             @if ($nota->diskon > 0)<tr><td class="label">Diskon</td><td class="value">-@currency($nota->diskon)</td></tr>@endif
             <tr class="grand"><td class="label">TOTAL</td><td class="value">@currency($nota->total)</td></tr>
             <tr><td class="label">Dibayar</td><td class="value">@currency($nota->bayar)</td></tr>

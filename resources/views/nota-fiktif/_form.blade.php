@@ -145,6 +145,7 @@
                 <div class="col-md-5 col-md-offset-7">
                     <table class="table nf-sum">
                         <tr><td>Subtotal</td><td class="text-right" id="nf-subtotal">0</td></tr>
+                        <tr><td>PPN 11%</td><td class="text-right" id="nf-ppn">0</td></tr>
                         <tr><td>Diskon (Rp)</td><td><input type="number" step="any" min="0" name="diskon" id="nf-diskon" class="form-control text-right" value="{{ old('diskon', $nota->diskon ? $nota->diskon + 0 : 0) }}"></td></tr>
                         <tr><td><b>TOTAL</b></td><td class="text-right nf-big" id="nf-total">0</td></tr>
                         <tr><td>Bayar (Rp)</td><td><input type="number" step="any" min="0" name="bayar" id="nf-bayar" class="form-control text-right" value="{{ old('bayar', $nota->exists ? $nota->bayar + 0 : '') }}"></td></tr>
@@ -198,11 +199,13 @@ document.addEventListener('DOMContentLoaded', function () {
             sub += s;
         });
         var diskon = Math.min(num(document.getElementById('nf-diskon').value), sub);
-        var total = sub - diskon;
+        var ppn = Math.round(sub * {{ \App\Models\NotaFiktif::PPN_RATE }});
+        var total = sub + ppn - diskon;
         var bayarEl = document.getElementById('nf-bayar');
         if (!bayarTouched) bayarEl.value = total ? total : '';
         var bayar = bayarEl.value === '' ? total : num(bayarEl.value);
         document.getElementById('nf-subtotal').textContent = fmt(sub);
+        document.getElementById('nf-ppn').textContent = fmt(ppn);
         document.getElementById('nf-total').textContent = fmt(total);
         document.getElementById('nf-kembali').textContent = fmt(Math.max(0, bayar - total));
         document.getElementById('nf-empty').style.display = tbody.children.length ? 'none' : '';

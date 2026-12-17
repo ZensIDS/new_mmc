@@ -14,9 +14,11 @@ class NotaFiktif extends Model
 
     protected $table = 'nota_fiktifs';
 
+    public const PPN_RATE = 0.11;
+
     protected $fillable = [
         'code', 'tanggal', 'outlet_nama', 'outlet_alamat', 'customer_nama', 'kasir_nama',
-        'metode_bayar', 'referensi', 'subtotal', 'diskon', 'total', 'bayar', 'kembali',
+        'metode_bayar', 'referensi', 'subtotal', 'diskon', 'ppn', 'total', 'bayar', 'kembali',
         'catatan', 'footer', 'created_by',
     ];
 
@@ -24,6 +26,7 @@ class NotaFiktif extends Model
         'tanggal' => 'datetime',
         'subtotal' => 'float',
         'diskon' => 'float',
+        'ppn' => 'float',
         'total' => 'float',
         'bayar' => 'float',
         'kembali' => 'float',
